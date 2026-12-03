@@ -35,7 +35,7 @@ button{
 }
 
 .controls{
-    margin-top:10px;
+    margin-top:15px;
     margin-bottom:20px;
 }
 
@@ -59,8 +59,23 @@ button{
 
 .meaning{
     margin-top:10px;
+    color:#555;
     line-height:1.5;
-    color:#444;
+}
+
+.speed-section{
+    margin-top:15px;
+    margin-bottom:15px;
+}
+
+#speed{
+    width:300px;
+}
+
+.speed-value{
+    font-weight:bold;
+    margin-left:10px;
+    color:#0078d4;
 }
 
 </style>
@@ -70,9 +85,7 @@ button{
 
 <h1>🇨🇦 Canadian Pronunciation Trainer</h1>
 
-<p>
-Enter one word per line:
-</p>
+<p>Enter one word per line:</p>
 
 <textarea id="wordsInput">
 apple
@@ -81,6 +94,28 @@ route
 garage
 dictionary
 </textarea>
+
+<div class="speed-section">
+
+<label>
+Pronunciation Speed:
+</label>
+
+<input
+    type="range"
+    id="speed"
+    min="0.4"
+    max="1"
+    step="0.1"
+    value="0.8">
+
+<span
+    id="speedValue"
+    class="speed-value">
+    0.8x
+</span>
+
+</div>
 
 <div class="controls">
 
@@ -137,6 +172,32 @@ speechSynthesis.onvoiceschanged =
 
 loadVoice();
 
+document
+    .getElementById('speed')
+    .addEventListener(
+        'input',
+        function(){
+
+            document
+                .getElementById(
+                    'speedValue'
+                )
+                .textContent =
+                    this.value + 'x';
+        }
+    );
+
+function getSpeed(){
+
+    return parseFloat(
+        document
+            .getElementById(
+                'speed'
+            )
+            .value
+    );
+}
+
 async function getWordInfo(word){
 
     try{
@@ -185,173 +246,4 @@ async function getWordInfo(word){
             meaning =
                 data[0]
                 .meanings[0]
-                .definitions[0]
-                .definition;
-        }
-
-        return {
-            ipa,
-            meaning
-        };
-
-    }
-    catch(error){
-
-        return{
-
-            ipa:
-                "IPA unavailable",
-
-            meaning:
-                "Meaning unavailable"
-        };
-    }
-}
-
-async function loadWords(){
-
-    words =
-        document
-            .getElementById(
-                "wordsInput"
-            )
-            .value
-            .split("\n")
-            .map(
-                w => w.trim()
-            )
-            .filter(
-                w => w.length > 0
-            );
-
-    const container =
-        document.getElementById(
-            "wordList"
-        );
-
-    container.innerHTML =
-        "";
-
-    for(const word of words){
-
-        const info =
-            await getWordInfo(
-                word
-            );
-
-        const card =
-            document.createElement(
-                "div"
-            );
-
-        card.className =
-            "word-card";
-
-        card.innerHTML = `
-            <div class="word">
-                ${word}
-            </div>
-
-            <div class="ipa">
-                ${info.ipa}
-            </div>
-
-            <div class="meaning">
-                <strong>Meaning:</strong><br>
-                ${info.meaning}
-            </div>
-
-            <div style="margin-top:12px">
-
-                <button onclick="speakWord('${word}')">
-                    🔊 Pronounce
-                </button>
-
-            </div>
-        `;
-
-        container.appendChild(
-            card
-        );
-    }
-}
-
-function speakWord(word){
-
-    speechSynthesis.cancel();
-
-    const utter =
-        new SpeechSynthesisUtterance(
-            word
-        );
-
-    utter.lang =
-        "en-CA";
-
-    if(canadianVoice){
-
-        utter.voice =
-            canadianVoice;
-    }
-
-    utter.rate =
-        0.9;
-
-    speechSynthesis.speak(
-        utter
-    );
-}
-
-function pronounceAll(){
-
-    speechSynthesis.cancel();
-
-    let index = 0;
-
-    function speakNext(){
-
-        if(index >= words.length){
-
-            return;
-        }
-
-        const utter =
-            new SpeechSynthesisUtterance(
-                words[index]
-            );
-
-        utter.lang =
-            "en-CA";
-
-        if(canadianVoice){
-
-            utter.voice =
-                canadianVoice;
-        }
-
-        utter.rate =
-            0.9;
-
-        utter.onend =
-        function(){
-
-            index++;
-
-            setTimeout(
-                speakNext,
-                500
-            );
-        };
-
-        speechSynthesis.speak(
-            utter
-        );
-    }
-
-    speakNext();
-}
-
-</script>
-
-</body>
-</html>
+  
